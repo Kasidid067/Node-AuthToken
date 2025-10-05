@@ -1,17 +1,18 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import prisma from "../prisma.js";
+import prisma from "../libs/prisma.js";
 
 
 // register function
 export const register = async (req, res) => {
-    const { username, password } = req.body;
+    const { username, password ,name } = req.body;
     try {
         const hashed = await bcrypt.hash(password, 10);
         const user = await prisma.user.create({
-            data: { username, password: hashed, },
-            select: { id: true, username: true, createdAt: true },
+            data: { username, password: hashed, name},
+            select: { id: true, username: true, role:true, createdAt: true },
         });
+        
         res.status(201).json({ message: "User registered", user });
     } catch (err) {
         res.status(400).send(err.message);
@@ -19,7 +20,7 @@ export const register = async (req, res) => {
 };
 
 // Login function
-export const loginPrisma = async (req, res) => {
+export const login = async (req, res) => {
   const { username, password } = req.body ?? {};
   if (!username || !password) {
     return res.status(400).json({ message: "username & password are required" });
